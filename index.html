@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor Bitcoin & Moedas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #006600 0%, #FF0000 50%, #006600 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #F4A460 0%, #FFB347 100%);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .price-update {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .current-price {
+            font-weight: bold;
+            color: #006600;
+            font-size: 16px;
+            margin: 5px 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        select,
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #333;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            transform: scale(1.02);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            background: #1a1a1a;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .result-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-value {
+            color: #006600;
+            font-size: 28px;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .update-btn {
+            background: linear-gradient(135deg, #4169E1, #1E90FF);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .update-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(65, 105, 225, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 11px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .result-value {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪙 Conversor Bitcoin & Moedas</h1>
+        </div>
+
+        <div class="price-update" id="priceUpdate">
+            <div>📡 Carregando preço...</div>
+            <div class="current-price" id="currentPrice">--</div>
+            <div id="updateTime" style="font-size: 10px; color: #999;"></div>
+        </div>
+
+        <form onsubmit="converter(event)">
+            <div class="form-group">
+                <label for="modo">Modo</label>
+                <select id="modo" onchange="atualizarLabels()">
+                    <option value="satoshis-moeda">Satoshis → Moeda</option>
+                    <option value="moeda-satoshis">Moeda → Satoshis</option>
+                    <option value="btc-moeda">Bitcoin (BTC) → Moeda</option>
+                    <option value="moeda-btc">Moeda → Bitcoin (BTC)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="moeda">Para</label>
+                <select id="moeda" onchange="atualizarPreco()">
+                    <option value="eur">Euro (€)</option>
+                    <option value="usd">USD ($)</option>
+                    <option value="gbp">GBP (£)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="valor" id="labelValor">Valor</label>
+                <input type="number" id="valor" placeholder="1000" step="0.00000001" min="0" required>
+            </div>
+
+            <button type="submit">➜ Converter</button>
+        </form>
+
+        <div class="result-box" id="resultado">
+            <div style="font-size: 12px; color: #999; margin-bottom: 8px;">Resultado</div>
+            <div class="result-value" id="valorResultado">0.00</div>
+        </div>
+
+        <div class="info-box" id="infoBox">
+            <strong>💡 Informação:</strong><br>
+            <span id="infoTexto">Digite um valor e clique converter</span>
+        </div>
+
+        <div class="info-box">
+            <strong>📊 Cotação Atual:</strong><br>
+            <span id="cotacao">1 BTC = Carregando...</span><br>
+            <small id="updateInfo">Atualiza automaticamente a cada 60 segundos</small>
+        </div>
+
+        <button class="update-btn" onclick="atualizarPreco()">🔄 Atualizar preço agora</button>
+
+        <footer>
+            © 2025 <strong>Vitor Pinto</strong> - Conversor Bitcoin<br>
+            Portugal 🇵🇹
+        </footer>
+    </div>
+
+    <script>
+        const SATOSHI_POR_BTC = 100000000;
+        let precoAtual = {};
+        let moedaSelecionada = 'eur';
+
+        window.addEventListener('load', () => {
+            atualizarPreco();
+            setInterval(atualizarPreco, 60000);
+        });
+
+        function atualizarPreco() {
+            const priceUpdate = document.getElementById('priceUpdate');
+            priceUpdate.innerHTML = '<div>📡 Atualizando preço...</div>';
+            
+            fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur,usd,gbp')
+                .then(response => response.json())
+                .then(data => {
+                    precoAtual.eur = data.bitcoin.eur;
+                    precoAtual.usd = data.bitcoin.usd;
+                    precoAtual.gbp = data.bitcoin.gbp;
+                    
+                    moedaSelecionada = document.getElementById('moeda').value;
+                    const preco = precoAtual[moedaSelecionada];
+                    const simbolo = moedaSelecionada === 'eur' ? '€' : moedaSelecionada === 'usd' ? '$' : '£';
+                    
+                    priceUpdate.innerHTML = `
+                        <div>✅ Preço Atualizado</div>
+                        <div class="current-price">
+                            ${simbolo} ${preco.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </div>
+                        <div id="updateTime" style="font-size: 10px; color: #999;">${new Date().toLocaleTimeString('pt-PT')}</div>
+                    `;
+                    
+                    document.getElementById('cotacao').innerHTML = `
+                        1 BTC = ${simbolo} ${preco.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2})} | 
+                        USD $${precoAtual.usd.toLocaleString('pt-PT', {minimumFractionDigits: 0})} | 
+                        GBP £${precoAtual.gbp.toLocaleString('pt-PT', {minimumFractionDigits: 0})}
+                    `;
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    priceUpdate.innerHTML = '<div style="color: red;">⚠️ Erro ao buscar preço</div>';
+                });
+        }
+
+        function atualizarLabels() {
+            const modo = document.getElementById('modo').value;
+            const labels = {
+                'satoshis-moeda': 'Satoshis',
+                'moeda-satoshis': 'Valor em Moeda',
+                'btc-moeda': 'Bitcoin (BTC)',
+                'moeda-btc': 'Valor em Moeda'
+            };
+            document.getElementById('labelValor').textContent = labels[modo];
+            document.getElementById('valor').value = '';
+            document.getElementById('resultado').classList.remove('show');
+        }
+
+        function converter(event) {
+            event.preventDefault();
+            
+            const modo = document.getElementById('modo').value;
+            const moeda = document.getElementById('moeda').value;
+            const valor = parseFloat(document.getElementById('valor').value);
+            const preco = precoAtual[moeda];
+            
+            if (!valor || valor <= 0 || !preco) {
+                alert('❌ Preencha todos os campos!');
+                return;
+            }
+            
+            const simbolo = moeda === 'eur' ? '€' : moeda === 'usd' ? '$' : '£';
+            let resultado, info;
+            
+            if (modo === 'satoshis-moeda') {
+                resultado = (valor / SATOSHI_POR_BTC) * preco;
+                info = `${valor.toLocaleString('pt-PT')} Satoshis = ${simbolo} ${resultado.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 8})}`;
+            } else if (modo === 'moeda-satoshis') {
+                resultado = (valor / preco) * SATOSHI_POR_BTC;
+                info = `${simbolo} ${valor.toLocaleString('pt-PT', {minimumFractionDigits: 2})} = ${resultado.toLocaleString('pt-PT', {maximumFractionDigits: 0})} Satoshis`;
+            } else if (modo === 'btc-moeda') {
+                resultado = valor * preco;
+                info = `${valor.toLocaleString('pt-PT', {minimumFractionDigits: 8})} BTC = ${simbolo} ${resultado.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            } else if (modo === 'moeda-btc') {
+                resultado = valor / preco;
+                info = `${simbolo} ${valor.toLocaleString('pt-PT', {minimumFractionDigits: 2})} = ${resultado.toLocaleString('pt-PT', {minimumFractionDigits: 8})} BTC`;
+            }
+            
+            document.getElementById('valorResultado').textContent = 
+                modo.includes('satoshis') || modo === 'moeda-satoshis' ? 
+                    resultado.toLocaleString('pt-PT', {maximumFractionDigits: 0}) :
+                    resultado.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 8});
+            
+            document.getElementById('infoTexto').innerHTML = `<strong>${info}</strong>`;
+            document.getElementById('resultado').classList.add('show');
+        }
+
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                converter(event);
+            }
+        });
+    </script>
+</body>
+</html>
